@@ -37,3 +37,10 @@ jobs:
           labels: |
             org.opencontainers.image.source=https://github.com/tosix336/ad
             org.opencontainers.image.description=frog-ctf dynamic-flag challenge
+
+      - name: Make GHCR package public
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          VERSION_ID=$(gh api "/user/packages/container/ad/versions" --jq '.[0].id')
+          gh api --method PATCH "/user/packages/container/ad/versions/$VERSION_ID" -f visibility=public
