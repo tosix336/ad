@@ -5,10 +5,12 @@ on:
     branches:
       - main
   workflow_dispatch:
+  schedule:
+    # Refresh the ttl.sh image daily so the 7-day TTL never expires
+    - cron: "17 2 * * *"
 
 permissions:
   contents: read
-  packages: write
 
 jobs:
   build:
@@ -20,29 +22,14 @@ jobs:
       - name: Set up Docker Buildx
         uses: docker/setup-buildx-action@v3
 
-      - name: Login to GHCR
-        uses: docker/login-action@v3
-        with:
-          registry: ghcr.io
-          username: ${{ github.actor }}
-          password: ${{ secrets.GITHUB_TOKEN }}
-
       - name: Build and push
         uses: docker/build-push-action@v5
         with:
           context: .
           platforms: linux/amd64
           push: true
-          tags: ghcr.io/tosix336/ad:latest
+          provenance: false
+          tags: ttl.sh/naiwa-ctf-tosix336-ad:7d
           labels: |
             org.opencontainers.image.source=https://github.com/tosix336/ad
             org.opencontainers.image.description=frog-ctf dynamic-flag challenge
-
-      - name: Inspect GHCR package
-        env:
-          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
-        run: |
-          echo "--- user packages ---"
-          gh api "/user/packages?package_type=container" --jq '.[] | [.name, .visibility, .owner.login] | @tsv' || true
-          echo "--- repo packages ---"
-          gh api "/repos/tosix336/ad/packages?package_type=container" --jq '.[] | [.name, .visibility, .owner.login] | @tsv' || true
