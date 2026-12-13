@@ -38,8 +38,11 @@ jobs:
             org.opencontainers.image.source=https://github.com/tosix336/ad
             org.opencontainers.image.description=frog-ctf dynamic-flag challenge
 
-      - name: Make GHCR package public
+      - name: Inspect GHCR package
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         run: |
-          gh api --method PATCH "/user/packages/container/ad" -f visibility=public
+          echo "--- user packages ---"
+          gh api "/user/packages?package_type=container" --jq '.[] | [.name, .visibility, .owner.login] | @tsv' || true
+          echo "--- repo packages ---"
+          gh api "/repos/tosix336/ad/packages?package_type=container" --jq '.[] | [.name, .visibility, .owner.login] | @tsv' || true
