@@ -1,0 +1,12 @@
+{
+  "name": "naiwa-ctf-web",
+  "version": "1.0.0",
+  "private": true,
+  "description": "勇者奶蛙传：魔王密令 - CTF Web 题",
+  "scripts": {
+    "start": "node server.js"
+  },
+  "engines": {
+    "node": ">=18"
+  }
+}
